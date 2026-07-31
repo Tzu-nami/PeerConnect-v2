@@ -134,12 +134,11 @@ export default function ServicesDetail({ images }: ServicesDetailProps) {
             image: images['one_on_one'],
             imageAlt: "One on One Tutorial Session",
             description:
-                "Get dedicated, personalized academic support from a trained peer mentor. Work through challenging concepts at your own pace in a focused, supportive environment.",
+                "Receive dedicated, personalized academic support from a trained peer mentor. Work through challenging concepts at your own pace in a focused and supportive learning environment.",
             bullets: [
-                "Personalized session plan based on your needs",
+                "Personalized session plans tailored to your academic needs",
                 "Available for most UPB undergraduate subjects",
-                "Flexible scheduling as you can choose your preferred date and time",
-                "Conducted at the LRC, 2nd Floor, University Library",
+                "Flexible scheduling—choose your preferred date and time",
             ],
             imageFirst: true,
         },
@@ -149,12 +148,11 @@ export default function ServicesDetail({ images }: ServicesDetailProps) {
             image: images['group_sessions'],
             imageAlt: "Group Tutorial Session",
             description:
-                "Study smarter together. Gather with classmates in a guided session led by a peer mentor - ideal for tackling challenging subjects collaboratively.",
+                "Study smarter together. Join your classmates in a guided session led by a peer mentor, ideal for tackling challenging subjects through collaborative learning.",
             bullets: [
-                "Small groups for focused and productive discussion",
-                "Mentor facilitates and guides the group discussion",
-                "Great for subjects that benefit from peer explanation",
-                "Encourages collaborative learning and diverse perspectives",
+                "Small groups for focused and productive discussions",
+                "Ideal for subjects that benefit from peer-to-peer learning",
+                "Encourages collaboration and the exchange of diverse perspectives",
             ],
         },
         {
@@ -163,12 +161,11 @@ export default function ServicesDetail({ images }: ServicesDetailProps) {
             image: images['review_classes'],
             imageAlt: "Review Class",
             description:
-                "Prepare effectively for major exams with structured review sessions led by experienced peer mentors. Cover key topics and develop effective exam strategies.",
+                "Prepare effectively for major examinations through structured review sessions led by experienced peer mentors. Reinforce key concepts and develop effective test-taking strategies.",
             bullets: [
-                "Structured around upcoming exams and key topics",
-                "Focuses on problem areas and common exam pitfalls",
-                "Includes practice problems and exam strategy tips",
-                "Available before midterm and final examination periods",
+                "Structured around upcoming examinations and key course topics",
+                "Focuses on difficult concepts and common exam pitfalls",
+                "Includes practice problems and test-taking strategies",
             ],
             imageFirst: true,
         },
@@ -248,13 +245,10 @@ export default function ServicesDetail({ images }: ServicesDetailProps) {
 
                                 <ul className="list-disc list-inside marker:text-white/70 pl-4">
                                     <li>
-                                        One-on-One Sessions: Scheduling is based on the mentor&apos;s
-                                        availability. Any requests for time extensions are also
-                                        subject to the mentor&apos;s approval and schedule.
+                                        One-on-One Tutorials / Group Tutorials: Scheduling is based on the availability of the assigned peer mentor
                                     </li>
                                     <li>
-                                        Review Classes: These sessions are held at a fixed date and
-                                        time, which will be communicated in advance.
+                                        Class Review Sessions: These sessions are conducted on fixed dates and times. Please visit the LRC Facebook page for announcements and the latest schedule.
                                     </li>
                                 </ul>
                             </>

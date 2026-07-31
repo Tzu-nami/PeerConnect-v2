@@ -50,7 +50,7 @@ export default function AboutPage({ mentorCount, bookingCount, subjectCount, sta
     const stats = [
         { value: mentorCount, label: 'Mentors' },
         { value: bookingCount, label: 'Sessions Held' },
-        { value: subjectCount, label: 'Subject Covered' },
+        { value: subjectCount, label: 'Subjects Covered' },
     ];
 
     const lrcHead = staff
@@ -121,7 +121,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     ] = await Promise.all([
         getServerSideUserRole(context),
         supabase.from('mentor_profiles').select('*', { count: 'exact', head: true }).eq('is_active', true),
-        supabase.from('bookings').select('*', { count: 'exact', head: true }),
+        supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('booking_status', 'completed'),
         supabase.from('subjects').select('*', { count: 'exact', head: true }).eq('is_active', true),
         supabase.from('staff_profiles').select('firstName, lastName, middleInitial').eq('role', 'lrc_coordinator').single(),
         supabase.from('landing_images').select('*').order('id'),
