@@ -47,30 +47,25 @@ function StatCard({
 
 export default function FeedbackStats({ stats }: FeedbackStatsProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 w-full">
       <StatCard
         title="Total Responses"
         value={stats.total.toLocaleString()}
         detail="Feedback submissions"
         icon={<FaChartBar className="text-blue-600" />}
-        color="border-l-blue-600"
-      />
-
+        color="border-l-blue-600"/>
       <StatCard
         title="Total Sessions"
         value={stats.sessions.toLocaleString()}
         detail="Completed sessions"
         icon={<FaChalkboardTeacher className="text-yellow-500" />}
-        color="border-l-yellow-500"
-      />
-
+        color="border-l-yellow-500"/>
       <StatCard
         title="Average Rating"
         value={`${stats.avg} / 5.0`}
         detail="Across rated responses"
         icon={<FaStar className="text-green-600" />}
-        color="border-l-green-600"
-      />
+        color="border-l-green-600"/>
     </div>
   );
 }
