@@ -86,7 +86,7 @@ export default function SessionTable({
             <select
               value={mentorFilter}
               onChange={(e) => onMentorChange(e.target.value)}
-              className="px-4 py-2 text-xs font-medium text-text-primary border border-white-border rounded-lg bg-white outline-none focus:ring-1 focus:border-text-brown-light focus:ring-text-brown-light/30 transition-shadow h-[36px] w-[160px] shadow-sm cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-text-primary border border-white-border rounded-lg bg-white outline-none focus:ring-1 focus:border-text-brown-light focus:ring-text-brown-light/30 transition-shadow h-[36px] w-[220px] shadow-sm cursor-pointer"
             >
               <option value="all">All Mentors</option>
               {availableMentors.map((mentor) => (

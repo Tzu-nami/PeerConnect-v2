@@ -18,19 +18,18 @@ import AssignRoomModal from '@/components/admin/sessions/AssignRoomModal';
 
 // Data fetch
 import { getRecentSemesters, getAdminSessionsData } from '@/utils/services/sessionService';
-import type { AdminSession, SessionCounts } from '@/types/admin';
+import type { AdminSession } from '@/types/admin';
 import {Semester} from "@/types/semester";
 
 const PAGE_SIZE = 10;
 
 interface SessionProps {
     initialSessions: AdminSession[];
-    counts: SessionCounts;
     semesters: Semester[]
     selectedSemesterId: string | null;
 }
 
-export default function AdminSessionsPage({ initialSessions, counts, semesters, selectedSemesterId }: SessionProps) {
+export default function AdminSessionsPage({ initialSessions, semesters, selectedSemesterId }: SessionProps) {
   const router = useRouter();
 
     const handleSemesterChange = (semesterId: string) => {
@@ -78,29 +77,51 @@ export default function AdminSessionsPage({ initialSessions, counts, semesters, 
     const filtered = useMemo(() => {
         const q = search.toLowerCase();
         
-        return initialSessions
-        .filter((s) => {
-            const matchesSearch = !q || [s.student, s.mentor, s.subject, s.topic, s.date].join(' ').toLowerCase().includes(q);
-            const matchesStatus = statusFilters.length === 0 || statusFilters.includes(s.status);
-            const matchesMentor = mentorFilter === 'all' || s.mentor === mentorFilter;
-            return matchesSearch && matchesStatus && matchesMentor;
-        })
-        .sort((a, b) => {
-            let valA = a[sortCol as keyof AdminSession] ?? '';
-            let valB = b[sortCol as keyof AdminSession] ?? '';
+        return initialSessions.filter((s) => {
+                const matchesSearch = !q || [s.student, s.mentor, s.subject, s.topic, s.date].join(' ').toLowerCase().includes(q);
+                const matchesStatus = statusFilters.length === 0 || statusFilters.includes(s.status);
+                const matchesMentor = mentorFilter === 'all' || s.mentor === mentorFilter;
 
-            // Convert dates
-            if (sortCol === 'date') {
-                valA = new Date(a.date).getTime();
-                valB = new Date(b.date).getTime();
-            }
-            if (typeof valA === 'string') valA = valA.toLowerCase();
-            if (typeof valB === 'string') valB = valB.toLowerCase();
-            if (valA < valB) return sortDir === 'asc' ? -1 : 1;
-            if (valA > valB) return sortDir === 'asc' ? 1 : -1;
-            return 0;
-        });
+                return matchesSearch && matchesStatus && matchesMentor;
+            }).sort((a, b) => {
+                let valA = a[sortCol as keyof AdminSession] ?? '';
+                let valB = b[sortCol as keyof AdminSession] ?? '';
+
+                // Convert dates
+                if (sortCol === 'date') {
+                    valA = new Date(a.date).getTime();
+                    valB = new Date(b.date).getTime();
+                }
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+                if (valA < valB) return sortDir === 'asc' ? -1 : 1;
+                if (valA > valB) return sortDir === 'asc' ? 1 : -1;
+
+                return 0;
+            })
     }, [initialSessions, search, statusFilters, mentorFilter, sortCol, sortDir]);
+
+    const mentorFilteredCards = useMemo(() => {
+        const mentorFilteredSessions = initialSessions.filter((session) => {
+            return mentorFilter === 'all' || session.mentor === mentorFilter
+        })
+
+        // Stat card data
+        const completedSessions = mentorFilteredSessions.filter((session) => (session.status === 'completed'))
+        const acceptedSessions = mentorFilteredSessions.filter((session) => (session.status === 'accepted'))
+        const pendingSessions = mentorFilteredSessions.filter((session) => (session.status === 'pending'))
+        const totalRawHours = completedSessions.reduce((sum, session) => sum + (session.durationHours || 0), 0)
+        const totalMins = Math.round(totalRawHours * 60);
+        const hrs = Math.floor(totalMins / 60);
+        const mins = totalMins % 60
+
+        return {
+            total: mentorFilteredSessions.length,
+            accepted: acceptedSessions.length,
+            pending: pendingSessions.length,
+            totalHours: `${hrs}h ${mins}m`
+        }
+    }, [initialSessions, mentorFilter])
 
     function resetFilters() {
         setSearch("");
@@ -143,11 +164,27 @@ export default function AdminSessionsPage({ initialSessions, counts, semesters, 
             </div>
 
             {/* Stat Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full mt-5 mb-6">
-                <StatCard onClick={() => handleStatusChange([])} label="All Sessions" value={counts.total} icon={<FaListCheck />} borderColor="border-l-green-600" iconColor="text-green-600" />
-                <StatCard onClick={() => handleStatusChange(["accepted"])} label="Accepted" value={counts.accepted} icon={<FaCircleCheck />} borderColor="border-l-blue-600" iconColor="text-blue-600" />
-                <StatCard onClick={() => handleStatusChange(["pending"])} label="Pending" value={counts.pending} icon={<FaHourglassHalf />} borderColor="border-l-yellow-500" iconColor="text-yellow-500"  />
-                <StatCard onClick={() => handleStatusChange(["completed"])} label="Total Hours" value={counts.totalHours} icon={<FaStopwatch />} borderColor="border-l-red-600" iconColor="text-red-600" />
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 w-full mt-5 mb-6">
+                <StatCard
+                    onClick={() => handleStatusChange([])}
+                    label="All Sessions"
+                    value={mentorFilteredCards.total} icon={<FaListCheck />}
+                    borderColor="border-l-green-600" iconColor="text-green-600" />
+                <StatCard
+                    onClick={() => handleStatusChange(["accepted"])}
+                    label="Accepted"
+                    value={mentorFilteredCards.accepted} icon={<FaCircleCheck />}
+                    borderColor="border-l-blue-600" iconColor="text-blue-600" />
+                <StatCard
+                    onClick={() => handleStatusChange(["pending"])}
+                    label="Pending"
+                    value={mentorFilteredCards.pending} icon={<FaHourglassHalf />}
+                    borderColor="border-l-yellow-500" iconColor="text-yellow-500"  />
+                <StatCard
+                    onClick={() => handleStatusChange(["completed"])}
+                    label="Total Hours"
+                    value={mentorFilteredCards.totalHours} icon={<FaStopwatch />}
+                    borderColor="border-l-red-600" iconColor="text-red-600" />
             </div>
 
             {/* Table */}
@@ -222,11 +259,11 @@ export const getServerSideProps: GetServerSideProps = async (context: GetServerS
     const currentSemester = semesters.find(s => s.is_current);
     const selectedSemesterId = (context.query.semester as string) ?? currentSemester?.id ?? null;
 
-    const { sessions, counts } = await getAdminSessionsData(supabase, selectedSemesterId);
+    const { sessions } = await getAdminSessionsData(supabase, selectedSemesterId);
 
     return {
         props: {
-            initialSessions: sessions, counts, semesters, selectedSemesterId
+            initialSessions: sessions, semesters, selectedSemesterId
         }
     }
 };
