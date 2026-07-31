@@ -48,7 +48,7 @@ export default function TopMentors({ topMentors, hasActiveSemester }: TopMentors
                                     </td>
                                     <td className="p-4 font-bold">{mentor.mentor_name}</td>
                                     <td className="p-4 text-center">{mentor.total_sessions}</td>
-                                    <td className="p-4 text-center">{mentor.average_rating}</td>
+                                    <td className="p-4 text-center">{mentor.average_rating ?? 'N/A'}</td>
                                 </tr>
                             )
                         })}
