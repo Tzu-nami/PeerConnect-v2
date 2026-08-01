@@ -83,7 +83,7 @@ export default function MentorModal({ mentor, onClose, isAuthenticated = false, 
                 <div className="flex-shrink-0 px-6 py-4 bg-white border-t border-gray-100">
                     {isAuthenticated ? (
                         <Link
-                            href={`bookings/?mentor=${mentor.id}`}
+                            href={`/${userRole || 'student'}/bookings?mentor=${mentor.id}`}
                             className="flex items-center justify-center w-full bg-sidebar-green hover:bg-book-hover text-white text-sm font-bold py-3 rounded-xl transition shadow-sm"
                         >
                             <FaCalendarCheck className="mr-2 text-lg" />
