@@ -34,7 +34,19 @@ export default function StudentProfilePanel({ profile, colleges, degreePrograms,
         profile ?? { student_num: '', college_id: '', degreeProgram_id: '', yearLevel_id: '' } as StudentProfile
     );
     const [original, setOriginal] = useState(form);
-    const filteredDegrees = degreePrograms.filter((d) => String(d.college_id) === String(form.college_id));
+    const getDegreeRank = (name: string) => {
+        const lowerName = name.toLowerCase();
+        if (lowerName.includes('certificate')) return 1;
+        if (lowerName.includes('bachelor')) return 2;
+        if (lowerName.includes('master')) return 3;
+        if (lowerName.includes('doctor')) return 4;
+        return 5;
+    };
+    const filteredDegrees = degreePrograms.filter((d) => String(d.college_id) === String(form.college_id)).sort((a, b) => {
+        const rank = getDegreeRank(a.name) - getDegreeRank(b.name);
+        if (rank !== 0) return rank;
+        return a.name.localeCompare(b.name);
+    });
 
     // Edit form disabled
     const hasChanges =
