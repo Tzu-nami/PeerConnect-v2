@@ -149,7 +149,12 @@ export default function StudentBookingsPage({ mentors, availabilities, bookedSlo
             <ConfirmModal
                 isOpen={showCancelConfirm}
                 title="Cancel Booking?"
-                message="Are you sure you want to cancel this session? You will need to submit a new request if you change your mind."
+                message={<div>
+                        <p>Are you sure you want to cancel this session? You will need to submit a new request if you change your mind.</p>
+                        <p className="mt-5">
+                            For group sessions, this will cancel the session for ALL students in your group.
+                        </p>
+                    </div>}
                 confirmLabel="Confirm"
                 confirmClassName="bg-red-600 hover:bg-red-700"
                 icon={

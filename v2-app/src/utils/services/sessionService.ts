@@ -98,19 +98,13 @@ export async function getAdminSessionsData(supabase: SupabaseClient, semesterId?
     }
 
   const groups = new Map<string, RawBooking[]>();
-  const cancelledSessions: RawBooking[] = [];
 
   for (const b of bookings) {
-    if (b.booking_status === 'cancelled') {
-      cancelledSessions.push(b);
-      continue;
-    }
     const key = b.group_id || b.id;
 
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(b);
   }
-
   // Sessions data formatting display
   const sessions: AdminSession[] = [];
   const createAdminSession = (group: RawBooking[], derivedStatus: SessionStatus): AdminSession => {
@@ -162,9 +156,6 @@ export async function getAdminSessionsData(supabase: SupabaseClient, semesterId?
     else if (hasPending) derivedStatus = 'pending';
 
     sessions.push(createAdminSession(group, derivedStatus));
-  }
-  for (const b of cancelledSessions) {
-    sessions.push(createAdminSession([b], 'cancelled'));
   }
 
     // Sort chronologically

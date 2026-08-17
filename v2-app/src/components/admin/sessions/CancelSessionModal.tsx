@@ -59,6 +59,11 @@ export default function CancelSessionModal({ isOpen, session, onClose, onSuccess
         <div className="text-left bg-white p-4 rounded-xl border border-white-border text-xs text-text-primary space-y-2 mt-4">
           <p className="text-sm text-center font-medium text-slate-600 mb-2 normal-case">
             Are you sure you want to cancel this session? This action cannot be undone.
+            {(session.group_ids?.length ?? 0) > 1 && (
+              <span className="block mt-1 text-red-600 font-bold">
+                This will cancel the session for all {session.group_ids.length} students in the group.
+              </span>
+            )}
           </p>
           <div className="flex justify-between">
             <span className="font-bold text-text-white-light uppercase tracking-wider">Student:</span>

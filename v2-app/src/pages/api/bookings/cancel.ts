@@ -21,7 +21,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const { data: booking } = await supabase
         .from('bookings')
-        .select('id')
+        .select('id, group_id')
         .eq('student_id', profile.id)
         .in('booking_status', ['pending', 'accepted'])
         .order('created_at', { ascending: false })
@@ -31,11 +31,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!booking) return res.status(404).json({ error: 'No active booking found.' });
 
     // Update
-    const { error: updateError } = await supabase
+    const updateQuery = supabase
         .from('bookings')
-        .update({ booking_status: 'cancelled' })
-        .eq('id', booking.id);
-        
+        .update({ booking_status: 'cancelled' });
+    if (booking.group_id) {
+        updateQuery.eq('group_id', booking.group_id);
+    } else {
+        updateQuery.eq('id', booking.id);
+    }
+    const { error: updateError } = await updateQuery;
     if (updateError) return res.status(500).json({ error: updateError.message });
 
     return res.status(200).json({ ok: true });
