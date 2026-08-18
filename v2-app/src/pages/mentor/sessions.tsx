@@ -146,18 +146,7 @@ function groupBookings(bookings: any[]) {
   const groups = new Map<string, any[]>();
 
   bookings.forEach((booking) => {
-    const mode = String(booking.tutorial_modes?.mode ?? "").toLowerCase();
-    const isGroup = mode.includes("group");
-
-    const key = isGroup
-      ? [
-          booking.date,
-          booking.schedule_start,
-          booking.schedule_end,
-          booking.subject_id,
-          String(booking.topic ?? "").trim(),
-        ].join("|")
-      : String(booking.id);
+    const key = booking.group_id || String(booking.id);
 
     const existing = groups.get(key) ?? [];
     existing.push(booking);
@@ -435,6 +424,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     .select(
       `
       id,
+      group_id,
       topic,
       booking_status,
       date,
@@ -481,6 +471,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       .select(
         `
         id,
+        group_id,
         topic,
         booking_status,
         date,
@@ -523,10 +514,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   const groupedBookings = groupBookings([...(assignedRows ?? []), ...openRows]);
 
   const sessions: MentorSessionRow[] = groupedBookings.map((group) => {
-    // Filter out cancelled members in group sessions
-    const activeMembers = group.filter((b: any) => b.booking_status !== 'cancelled');
-    const displayGroup = activeMembers.length > 0 ? activeMembers : group;
-    const firstBooking = displayGroup[0];
+    const firstBooking = group[0];
     const durationHours = getDurationHours(
       firstBooking.schedule_start,
       firstBooking.schedule_end
@@ -537,7 +525,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     const startStr = `${String(startDate.getHours()).padStart(2, '0')}:${String(startDate.getMinutes()).padStart(2, '0')}`;
     const endStr = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
 
-    const studentProfiles = displayGroup
+    const studentProfiles = group
       .map((booking: any) => booking.student_profiles)
       .filter(Boolean);
 
@@ -567,11 +555,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       end: endStr,
       mentor: 'You',
       student:
-        displayGroup.length > 1
-          ? `${displayGroup.length} Students (Group)`
+        group.length > 1
+          ? `${group.length} Students (Group)`
           : studentNames || "Unknown",
       studentNames: studentNames || "Unknown",
-      email: displayGroup.length > 1 ? "Multiple Emails" : emails || "-",
+      email: group.length > 1 ? "Multiple Emails" : emails || "-",
       emails: emails || "-",
       subject: firstBooking.subjects?.code ?? "-",
       subjectName: firstBooking.subjects?.name ?? "-",
