@@ -95,14 +95,13 @@ export default function TimePicker({ value, onChange, placeholder = "Select time
     commit(h, minute, period);
   };
 
-  // Minutes in 15 minute intervals
+  // Minutes in minute intervals
   const changeMinute = (direction: 'up' | 'down') => {
     let m = minute;
     if (direction === 'up') {
-      m = (Math.floor(m / 15) * 15 + 15) % 60;
+      m = (m + 1) % 60;
     } else {
-      m = Math.ceil(m / 15) * 15 - 15;
-      if (m < 0) m = 45;
+      m = (m - 1 + 60) % 60;
     }
     setMinute(m);
     setMinInput(String(m).padStart(2, '0'));
