@@ -181,9 +181,9 @@ export const getServerSideProps: GetServerSideProps = async (context: GetServerS
 
     // Authentication
     const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) return { redirect: { destination: '/login', permanent: false } };
+    if (authError || !user) return { redirect: { destination: '/', permanent: false } };
     const { data: profile } = await supabase.from('user_profiles').select('role').eq('id', user.id).maybeSingle();
-    if (profile?.role !== 'student') return { redirect: { destination: '/login', permanent: false } };
+    if (profile?.role !== 'student') return { redirect: { destination: '/', permanent: false } };
 
     const lockedMentorId = context.query.mentor as string | undefined;
     const pageData = await getStudentBookingPageData(supabase, user.id);

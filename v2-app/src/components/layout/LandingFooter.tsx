@@ -1,5 +1,7 @@
 import {useRouter} from "next/router";
 import Link from "next/link";
+import { createClient } from '@/utils/supabase/client';
+import { useState } from 'react';
 
 // Icons
 import { FaFacebook } from "react-icons/fa";
@@ -23,9 +25,32 @@ export default function LandingFooter({ userRole }: { userRole: string | null })
         {name: 'Services', href: '/services'},
         {name: 'About Us', href: '/about-us'},
     ];
+    const supabase = createClient();
+    const [error, setError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const handleGoogleLogin = async () => {
+        setError(null);
+        setIsLoading(true);
+        const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+        });
+
+        if (authError) {
+            setError(authError.message);
+            setIsLoading(false);
+        }
+    }
 
     return (
         <div className="text-white/60 bg-up-maroon-dark px-4 sm:px-12 lg:px-20 py-8 mt-auto">
+            {isLoading && (
+                <div className="fixed inset-0 z-[9999] backdrop-blur-sm flex items-center justify-center">
+                    <div className="loader"></div>
+                </div>
+            )}
             <div className="flex flex-col lg:flex-row justify-between mb-7 gap-8">
                 {/* Left side */}
                 <div className="flex flex-col gap-3 max-w-sm">
@@ -89,9 +114,13 @@ export default function LandingFooter({ userRole }: { userRole: string | null })
                                 </Link>
                             </>
                         ) : (
-                            <Link href="/login" className="hover:text-white transition-colors">
+                            <button 
+                                type="button"
+                                onClick={handleGoogleLogin}
+                                className="hover:text-white transition-colors text-left cursor-pointer"
+                            >
                                 Log In
-                            </Link>
+                            </button>
                         )}
                     </div>
 

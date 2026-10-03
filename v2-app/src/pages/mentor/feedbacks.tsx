@@ -229,7 +229,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   if (userRole !== "mentor") {
     return {
       redirect: {
-        destination: userRole ? `/${userRole}/dashboard` : "/login",
+        destination: userRole ? `/${userRole}/dashboard` : "/",
         permanent: false,
       },
     };
@@ -240,7 +240,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   if (!user) {
     return {
       redirect: {
-        destination: "/login",
+        destination: "/",
         permanent: false,
       },
     };

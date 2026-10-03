@@ -316,11 +316,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     const userRole = await getServerSideUserRole(context);
 
     if (userRole !== "student") {
-        return { redirect: { destination: userRole ? `/${userRole}/dashboard` : "/login", permanent: false } };
+        return { redirect: { destination: userRole ? `/${userRole}/dashboard` : "/", permanent: false } };
     }
 
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { redirect: { destination: "/login", permanent: false } };
+    if (!user) return { redirect: { destination: "/", permanent: false } };
 
     const { data: studentProfile } = await supabase
         .from("student_profiles")

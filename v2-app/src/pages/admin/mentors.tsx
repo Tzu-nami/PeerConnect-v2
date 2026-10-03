@@ -225,10 +225,10 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   
   // Must be admin
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { redirect: { destination: '/login', permanent: false } };
+  if (!user) return { redirect: { destination: '/', permanent: false } };
 
   const { data: profile } = await supabase.from('user_profiles').select('role').eq('id', user.id).single();
-  if (profile?.role !== 'admin') return { redirect: { destination: '/login', permanent: false } };
+  if (profile?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
 
   const { mentors, subjects, stats } = await getAdminMentorsData(supabase);
 

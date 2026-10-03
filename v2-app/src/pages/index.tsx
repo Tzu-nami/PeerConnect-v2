@@ -1,4 +1,6 @@
 import { GetServerSideProps } from "next"
+import { useState } from "react"
+import { createClient as createBrowserClient } from '@/utils/supabase/client'
 
 // Components
 import HeroSection from "@/components/landing/home/HeroSection"
@@ -20,7 +22,7 @@ const ROLE_URLS: Record<Exclude<UserRole, null>, { book: string; dashboard: stri
     admin:   { book: "/login",            dashboard: "/admin/dashboard",   history: "/login"           },
 }
 
-const DEFAULT_URLS = { book: "/login", dashboard: "/login", history: "/login" }
+const DEFAULT_URLS = { book: "#", dashboard: "#", history: "#" }
 
 interface HomeProps {
     userRole: UserRole
@@ -50,16 +52,39 @@ export default function Home({ userRole, landingImages }: HomeProps) {
     const imageUrlMap = Object.fromEntries(landingImages.map((image) => [image.slot_key, image.image_url]))
 
     const bookURL = !userRole
-        ? `/login?redirectTo=/bookings`
+        ? "#"
         : userRole === "admin"
             ? urls.dashboard
             : urls.book
 
+    const supabase = createBrowserClient();
+    const [isLoading, setIsLoading] = useState(false);
+
+    const handleGoogleLogin = async (destination: string) => {
+        setIsLoading(true);
+        const { error: authError } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(destination)}`,
+            },
+        });
+
+        if (authError) {
+            console.error(authError.message);
+            setIsLoading(false);
+        }
+    }
+
     return (
         <>
-            <HeroSection shouldShowBookNow={userRole !== "admin"} bookURL={bookURL} imageURL={imageUrlMap['hero_bg']} />
+            {isLoading && (
+                <div className="fixed inset-0 z-[9999] backdrop-blur-sm flex items-center justify-center">
+                    <div className="loader"></div>
+                </div>
+            )}
+            <HeroSection shouldShowBookNow={userRole !== "admin"} bookURL={bookURL} imageURL={imageUrlMap['hero_bg']} onLogin={!userRole ? () => handleGoogleLogin('/student/bookings') : undefined} />
             <ServicesSection imageURL={imageUrlMap} />
-            <HowItWorks bookURL={bookURL} dashboardURL={urls.dashboard} historyURL={urls.history} />
+            <HowItWorks bookURL={bookURL} dashboardURL={urls.dashboard} historyURL={urls.history} onLogin={!userRole ? () => handleGoogleLogin('/student/dashboard') : undefined} />
             <ActivitiesSection imageURL={imageUrlMap} />
         </>
     )

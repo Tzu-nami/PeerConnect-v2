@@ -250,10 +250,10 @@ export default function AdminSessionsPage({ initialSessions, semesters, selected
 export const getServerSideProps: GetServerSideProps = async (context: GetServerSidePropsContext) => {
     const supabase = createServerClient(context);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { redirect: { destination: '/login', permanent: false } };
+    if (!user) return { redirect: { destination: '/', permanent: false } };
 
     const { data: profile } = await supabase.from('user_profiles').select('role').eq('id', user.id).single();
-    if (profile?.role !== 'admin') return { redirect: { destination: '/login', permanent: false } };
+    if (profile?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
 
     const semesters = await getRecentSemesters(supabase);
     const currentSemester = semesters.find(s => s.is_current);

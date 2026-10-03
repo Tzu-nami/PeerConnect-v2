@@ -3,6 +3,9 @@ import MentorAvailGrid from "./MentorAvailGrid";
 import ModalBase from "@/components/ui/ModalBase";
 import Link from "next/link";
 import { FaCalendarCheck, FaRightToBracket, FaXmark } from "react-icons/fa6";
+import { createClient } from '@/utils/supabase/client';
+import { useState } from 'react';
+import { Button } from "@/components/ui/button";
 
 interface Props {
     mentor: Mentor | null;
@@ -15,10 +18,35 @@ interface Props {
 export default function MentorModal({ mentor, onClose, isAuthenticated = false, hideFooter = false, userRole }: Props) {
     if (!mentor) return null;
 
+    const supabase = createClient();
+    const [error, setError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const handleGoogleLogin = async () => {
+        setError(null);
+        setIsLoading(true);
+        const destination = `/${userRole || 'student'}/bookings?mentor=${mentor.id}`;
+        const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(destination)}`,
+        },
+        });
+
+        if (authError) {
+            setError(authError.message);
+            setIsLoading(false);
+        }
+    }
+
     const fullName = `${mentor.lastName}, ${mentor.firstName} ${mentor.middleInitial || ''}`.trim();
 
     return (
         <ModalBase isOpen={!!mentor} onClose={onClose}>
+            {isLoading && (
+                <div className="fixed inset-0 z-[9999] backdrop-blur-sm flex items-center justify-center">
+                    <div className="loader"></div>
+                </div>
+            )}
 
             {/* Header */}
             <div className="flex-shrink-0 flex items-start gap-5 p-6 bg-sidebar-green">
@@ -85,18 +113,20 @@ export default function MentorModal({ mentor, onClose, isAuthenticated = false, 
                         <Link
                             href={`/${userRole || 'student'}/bookings?mentor=${mentor.id}`}
                             className="flex items-center justify-center w-full bg-sidebar-green hover:bg-book-hover text-white text-sm font-bold py-3 rounded-xl transition shadow-sm"
+                            onClick={() => setIsLoading(true)}
                         >
                             <FaCalendarCheck className="mr-2 text-lg" />
                             Book a Session
                         </Link>
                     ) : (
-                        <Link
-                            href="/login" 
-                            className="flex items-center justify-center w-full bg-sidebar-green hover:bg-book-hover text-white text-sm font-bold py-3 rounded-xl transition shadow-sm"
+                        <Button
+                            onClick={handleGoogleLogin}
+                            type="button" 
+                            className="flex items-center justify-center w-full bg-sidebar-green hover:bg-book-hover h-full text-white text-sm font-bold py-3 rounded-xl transition shadow-sm cursor-pointer"
                         >
                             <FaRightToBracket className="mr-2 text-lg" />
                             Log in to Book a Session
-                        </Link>
+                        </Button>
                     )}
                 </div>
             )}

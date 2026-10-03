@@ -1,6 +1,7 @@
 import {  useState } from "react"
 import { useRouter } from "next/router"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import { createClient } from '@/utils/supabase/client';
 import Link from "next/link"
 import Image from "next/image"
 
@@ -29,8 +30,32 @@ export default function LandingNavbar({ userRole }: { userRole: string | null })
         {name: 'Contact Us', href: '/contact-us'},
     ]
 
+    const supabase = createClient();
+    const [error, setError] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const handleGoogleLogin = async () => {
+        setError(null);
+        setIsLoading(true);
+        const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: `${window.location.origin}/api/auth/callback`,
+        },
+        });
+
+        if (authError) {
+            setError(authError.message);
+            setIsLoading(false);
+        }
+    }
+
     return (
         <>
+        {isLoading && (
+                <div className="fixed inset-0 z-[9999] backdrop-blur-sm flex items-center justify-center">
+                    <div className="loader"></div>
+                </div>
+        )}
             <nav className="flex fixed top-0 left-0 right-0 z-50 items-center h-[60px] md:h-[83px] px-7 bg-up-maroon-dark">
                 {/* Logo and title */}
                 <div className="xl:w-1/4 min-w-fit">
@@ -68,10 +93,17 @@ export default function LandingNavbar({ userRole }: { userRole: string | null })
 
                 {/* User action */}
                 <div className="hidden lg:flex items-center justify-end gap-3.5 min-w-fit xl:w-1/4">
-                    <Link href={isLoggedIn ? `/${userRole}/dashboard` : "/login"}
-                          className="bg-up-yellow text-up-maroon-dark px-7 py-2.5 text-[14px] font-semibold tracking-widest uppercase rounded-sm transition-colors duration-200 hover:bg-up-yellow-light no-underline">
-                        {isLoggedIn ? "Dashboard" : "Log In"}
-                    </Link>
+                    {isLoggedIn ? (
+                        <Link href={`/${userRole}/dashboard`}
+                            className="bg-up-yellow text-up-maroon-dark px-7 py-2.5 text-[14px] font-semibold tracking-widest uppercase rounded-sm transition-colors duration-200 hover:bg-up-yellow-light no-underline">
+                            Dashboard
+                        </Link>
+                    ) : (
+                        <button type="button" onClick={handleGoogleLogin}
+                            className="bg-up-yellow text-up-maroon-dark px-7 py-2.5 text-[14px] font-semibold tracking-widest uppercase rounded-sm transition-colors duration-200 hover:bg-up-yellow-light no-underline cursor-pointer">
+                            Log In
+                        </button>
+                    )}
                 </div>
 
                 {/* Hamburger button */}
@@ -95,10 +127,17 @@ export default function LandingNavbar({ userRole }: { userRole: string | null })
                                     )
                                 })}
                                 <li className="md:pt-4 pb-1 md:pb-2">
-                                    <Link href={isLoggedIn ? `/${userRole}/dashboard` : "/login"}
-                                          className="bg-up-yellow text-up-maroon-dark px-3 md:px-7 py-1 md:py-2.5 text-[10px] md:text-[14px] font-semibold tracking-widest uppercase transition-colors duration-200 hover:bg-up-yellow-light no-underline">
-                                        {isLoggedIn ? "Dashboard" : "Log In"}
-                                    </Link>
+                                    {isLoggedIn ? (
+                                        <Link href={`/${userRole}/dashboard`}
+                                            className="inline-block bg-up-yellow text-up-maroon-dark px-3 md:px-7 py-1 md:py-2.5 text-[10px] md:text-[14px] font-semibold tracking-widest uppercase transition-colors duration-200 hover:bg-up-yellow-light no-underline">
+                                            Dashboard
+                                        </Link>
+                                    ) : (
+                                        <button type="button" onClick={handleGoogleLogin}
+                                            className="bg-up-yellow text-up-maroon-dark px-3 md:px-7 py-1 md:py-2.5 text-[10px] md:text-[14px] font-semibold tracking-widest uppercase transition-colors duration-200 hover:bg-up-yellow-light no-underline cursor-pointer">
+                                            Log In
+                                        </button>
+                                    )}
                                 </li>
                             </ul>
                         </div>

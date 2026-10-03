@@ -5,9 +5,10 @@ interface HeroSectionProps {
     shouldShowBookNow: boolean
     bookURL: string
     imageURL: string | null
+    onLogin?: () => void
 }
 
-export default function HeroSection({ shouldShowBookNow, bookURL, imageURL }: HeroSectionProps) {
+export default function HeroSection({ shouldShowBookNow, bookURL, imageURL, onLogin }: HeroSectionProps) {
     const heroOverlay = {
         background: `linear-gradient(
             110deg,
@@ -53,11 +54,22 @@ export default function HeroSection({ shouldShowBookNow, bookURL, imageURL }: He
 
                 {shouldShowBookNow && (
                     <div>
-                        <Link href={bookURL} className="inline-block bg-transparent border border-up-yellow text-up-yellow-light px-5 sm:px-8 md:px-10 py-2 sm:py-3 text-[10px] sm:text-xs md:text-[13px]
-                              font-medium tracking-[0.12em] uppercase no-underline transition-colors duration-200
-                              hover:bg-up-yellow hover:text-up-maroon-dark active:bg-up-yellow active:text-up-maroon-dark">
-                            Book Now
-                        </Link>
+                        {onLogin ? (
+                            <button 
+                                type="button" 
+                                onClick={onLogin} 
+                                className="inline-block bg-transparent border border-up-yellow text-up-yellow-light px-5 sm:px-8 md:px-10 py-2 sm:py-3 text-[10px] sm:text-xs md:text-[13px]
+                                      font-medium tracking-[0.12em] uppercase no-underline transition-colors duration-200
+                                      hover:bg-up-yellow hover:text-up-maroon-dark active:bg-up-yellow active:text-up-maroon-dark cursor-pointer">
+                                Book Now
+                            </button>
+                        ) : (
+                            <Link href={bookURL} className="inline-block bg-transparent border border-up-yellow text-up-yellow-light px-5 sm:px-8 md:px-10 py-2 sm:py-3 text-[10px] sm:text-xs md:text-[13px]
+                                      font-medium tracking-[0.12em] uppercase no-underline transition-colors duration-200
+                                      hover:bg-up-yellow hover:text-up-maroon-dark active:bg-up-yellow active:text-up-maroon-dark">
+                                Book Now
+                            </Link>
+                        )}
                     </div>
                 )}
             </div>

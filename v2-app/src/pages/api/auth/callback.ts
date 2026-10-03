@@ -2,7 +2,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { createServerClient, serializeCookieHeader } from "@supabase/ssr";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-    const { code } = req.query;
+    const { code, next } = req.query;
 
     if (code) {
         const supabase = createServerClient(
@@ -57,7 +57,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                 }
             }
 
-            res.redirect(`/${userRole}/dashboard`);
+            const destination = next ? String(next) : `/${userRole}/dashboard`;
+            res.redirect(destination);
             return;
         }
     }

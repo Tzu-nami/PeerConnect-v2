@@ -309,7 +309,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     if (userRole !== "admin") {
         return {
             redirect: {
-                destination: userRole ? `/${userRole}/dashboard` : "/login",
+                destination: userRole ? `/${userRole}/dashboard` : "/",
                 permanent: false,
             },
         };
