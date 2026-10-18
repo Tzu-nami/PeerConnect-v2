@@ -72,7 +72,7 @@ export default function ModuleNavbar({ userName, userFullName, userEmail, userAv
 
                 {/* Greeting: hidden on mobile */}
                 <div className="hidden lg:block text-lg text-white">
-                    Welcome, <span className="font-bold">{userName ?? '...'}</span>
+                    Welcome, <span className="font-bold">{userFullName ?? '...'}</span>
                 </div>
             </div>
 

@@ -1,4 +1,4 @@
-import { MdCancel, MdEdit, MdOutlineAddLocationAlt } from 'react-icons/md';
+import { MdCancel, MdEdit, MdOutlineAddLocationAlt, MdRestore } from 'react-icons/md';
 import type { AdminSession } from '@/types/admin';
 import StatusBadge from '@/components/ui/StatusBadge';
 
@@ -8,9 +8,10 @@ interface RowProps {
   onEdit: (s: AdminSession) => void;
   onCancel: (s: AdminSession) => void;
   onAssignRoom: (s: AdminSession) => void;
+  onChangeStatus: (s: AdminSession) => void;
 }
 
-export default function SessionTableRow({ session, onView, onEdit, onCancel, onAssignRoom }: RowProps) {
+export default function SessionTableRow({ session, onView, onEdit, onCancel, onAssignRoom, onChangeStatus }: RowProps) {
   return (
     <tr onClick={() => onView(session)} className="border-t border-white-border hover:bg-white-hover transition cursor-pointer group">
       {/* Info */}
@@ -50,7 +51,8 @@ export default function SessionTableRow({ session, onView, onEdit, onCancel, onA
 
       {/* Actions */}
       <td className="px-5 py-4 align-middle text-sm text-center relative">
-        {!['cancelled', 'rejected', 'no_show'].includes(session.status) && (
+        {/* CHANGED: Only hide the dot for 'rejected' since 'cancelled' and 'no_show' now have actions */}
+        {session.status !== 'rejected' && (
           <span className="w-2 h-2 rounded-full bg-text-brown-light inline-block group-hover:opacity-0 transition-all duration-150 ease-in-out" />
         )}
         <div className="absolute inset-0 flex items-center justify-center gap-2 text-lg opacity-0 group-hover:opacity-100 transition-all duration-200 ease-in-out">
@@ -83,6 +85,17 @@ export default function SessionTableRow({ session, onView, onEdit, onCancel, onA
               title="Cancel Session"
             >
               <MdCancel />
+            </button>
+          )}
+
+          {/* Change status for No Show or Cancelled */}
+          {(session.status === 'no_show' || session.status === 'cancelled') && (
+            <button 
+              onClick={(e) => { e.stopPropagation(); onChangeStatus(session); }}
+              className="p-1.5 rounded-lg text-amber-600 hover:text-amber-700 bg-amber-100 hover:bg-amber-200 hover:scale-110 transition cursor-pointer" 
+              title="Change Status"
+            >
+              <MdRestore />
             </button>
           )}
         </div>

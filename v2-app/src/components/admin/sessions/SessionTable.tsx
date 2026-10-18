@@ -33,6 +33,7 @@ interface SessionTableProps {
   onMentorChange: (mentor: string) => void;
   availableMentors: string[];
   onResetFilters: () => void;
+  onChangeStatus: (s: AdminSession) => void;
 }
 
 function SortIcon({ col, sortCol, sortDir }: { col: string, sortCol: string, sortDir: 'asc' | 'desc' }) {
@@ -42,7 +43,7 @@ function SortIcon({ col, sortCol, sortDir }: { col: string, sortCol: string, sor
 
 
 export default function SessionTable({ 
-  sessions, totalCount, searchQuery, onSearch, statusFilters, onStatusChange, availableStatuses, sortCol, sortDir, onSort, onView, onEdit, onCancel, semesters, selectedSemesterId, onSemesterChange, mentorFilter, onMentorChange, availableMentors, onResetFilters, onAssignRoom
+  sessions, totalCount, searchQuery, onSearch, statusFilters, onStatusChange, availableStatuses, sortCol, sortDir, onSort, onView, onEdit, onCancel, semesters, selectedSemesterId, onSemesterChange, mentorFilter, onMentorChange, availableMentors, onResetFilters, onAssignRoom, onChangeStatus
 }: SessionTableProps) {
   
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -199,6 +200,7 @@ export default function SessionTable({
                         onEdit={onEdit}
                         onCancel={onCancel}
                         onAssignRoom={onAssignRoom}
+                        onChangeStatus={onChangeStatus}
                     />
                 ))
             ) : (

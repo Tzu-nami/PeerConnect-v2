@@ -15,6 +15,7 @@ import SessionDetailModal from '@/components/admin/sessions/ViewSessionModal';
 import EditSessionModal from '@/components/admin/sessions/EditSessionModal';
 import CancelSessionModal from '@/components/admin/sessions/CancelSessionModal';
 import AssignRoomModal from '@/components/admin/sessions/AssignRoomModal';
+import ConfirmModal from '@/components/ui/ConfirmModal';
 
 // Data fetch
 import { getRecentSemesters, getAdminSessionsData } from '@/utils/services/sessionService';
@@ -62,6 +63,47 @@ export default function AdminSessionsPage({ initialSessions, semesters, selected
     const [editSession, setEditSession] = useState<AdminSession | null>(null);
     const [cancelSession, setCancelSession] = useState<AdminSession | null>(null);
     const [assignRoomSession, setAssignRoomSession] = useState<AdminSession | null>(null);
+
+    const [statusModalSession, setStatusModalSession] = useState<AdminSession | null>(null);
+    const [newStatus, setNewStatus] = useState<string>('pending');
+    const [statusLoading, setStatusLoading] = useState(false);
+
+    const openChangeStatusModal = (session: AdminSession) => {
+        setStatusModalSession(session);
+        setNewStatus('pending');
+    };
+
+    const handleConfirmStatusChange = async () => {
+        if (!statusModalSession) return;
+        setStatusLoading(true);
+        try {
+            const idsToUpdate = statusModalSession.group_ids?.length > 0 
+                ? statusModalSession.group_ids 
+                : [statusModalSession.id];
+
+            const res = await fetch('/api/sessions/update-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    booking_ids: idsToUpdate,
+                    booking_status: newStatus,
+                }),
+            });
+
+            if (!res.ok) {
+                const data = await res.json();
+                throw new Error(data.error || 'Failed to update status.');
+            }
+
+            toast.success('Session status updated successfully.');
+            setStatusModalSession(null);
+            handleRefresh();
+        } catch (err: any) {
+            toast.error(err.message || 'Error updating status.');
+        } finally {
+            setStatusLoading(false);
+        }
+    };
 
     // Filters
     const availableStatuses = useMemo(() => {
@@ -211,6 +253,7 @@ export default function AdminSessionsPage({ initialSessions, semesters, selected
                     onMentorChange={(m) => { setMentorFilter(m); setCurrentPage(1); }}
                     availableMentors={availableMentors}
                     onResetFilters={resetFilters}
+                    onChangeStatus={openChangeStatusModal}
                 />
 
                 <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
@@ -241,6 +284,44 @@ export default function AdminSessionsPage({ initialSessions, semesters, selected
                     session={assignRoomSession}
                     onClose={() => setAssignRoomSession(null)}
                     onSuccess={() => { handleRefresh(); setAssignRoomSession(null); toast.success("Room assigned successfully."); }}
+                />
+
+                <ConfirmModal
+                    isOpen={!!statusModalSession}
+                    title="Change Session Status"
+                    message={
+                        <div className="text-left space-y-3 mt-3 w-full">
+                            <p className="text-sm text-slate-600 text-center">
+                                Select a new status for <strong>{statusModalSession?.student}</strong> ({statusModalSession?.subject}).
+                            </p>
+                            <div>
+                                <label className="block text-xs font-bold text-text-primary uppercase tracking-wider mb-1">
+                                    New Status
+                                </label>
+                                <select
+                                    value={newStatus}
+                                    onChange={(e) => setNewStatus(e.target.value)}
+                                    className="w-full px-3 py-2 text-sm font-semibold text-text-primary border border-white-border rounded-lg bg-white outline-none focus:ring-2 focus:ring-up-maroon/30"
+                                >
+                                    <option value="pending">Pending</option>
+                                    {!statusModalSession?.is_open && (
+                                        <>
+                                            <option value="accepted">Accepted</option>
+                                            <option value="completed">Completed</option>
+                                            {statusModalSession?.status === 'cancelled' && (
+                                                <option value="no_show">No Show</option>
+                                            )}
+                                        </>
+                                    )}
+                                </select>
+                            </div>
+                        </div>
+                    }
+                    confirmLabel="Update Status"
+                    confirmClassName="bg-up-maroon hover:bg-up-maroon-dark text-white"
+                    loading={statusLoading}
+                    onCancel={() => setStatusModalSession(null)}
+                    onConfirm={handleConfirmStatusChange}
                 />
             </>
         </div>
